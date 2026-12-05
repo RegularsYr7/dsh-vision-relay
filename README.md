@@ -47,25 +47,25 @@ when the main model already sees images or no vision model exists.
 
 ## Install
 
-NaNbash
+```bash
 npm i @rainybox/dsh-vision-relay
-NaN
+```
 
 Then link it into your DSH profile and add it to the bundle stack:
 
-NaNbash
+```bash
 cd ~/.dsh/profiles/desktop
 pnpm add link:~/path/to/dsh-vision-relay
 # add "@rainybox/dsh-vision-relay" to dsh.profile.bundles in package.json
 pnpm install
-NaN
+```
 
 Restart DSH. The tool `vision_describe` appears, and a text-only main model starts receiving
 `[vision relay]` messages right after you paste an image.
 
 ## Config
 
-NaNyaml
+```yaml
 - id: '@rainybox/dsh-vision-relay'
   name: '@rainybox/dsh-vision-relay'
   config:
@@ -75,7 +75,7 @@ NaNyaml
     timeoutMs: 90000         # per-image transcription timeout
     visionModel: ""          # "provider/model"; empty means scan the catalog
     question: ""             # override the built-in transcription instruction
-NaN
+```
 
 ## Known boundaries
 
