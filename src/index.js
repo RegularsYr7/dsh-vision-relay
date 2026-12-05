@@ -67,6 +67,13 @@ const capabilities = new Map()
 const capabilityInflight = new Map()
 /** 视觉模型目录缓存。 */
 const catalog = { at: 0, candidates: null }
+
+/** 丢掉所有派生缓存：目录、路由能力。挂载与 llm 重载时都要走这里。 */
+function resetCaches() {
+  catalog.at = 0
+  catalog.candidates = null
+  capabilities.clear()
+}
 /** 8 位 sha256 与完整 attachmentId 双向可查。 */
 const registry = new Map()
 /** agentId -> 已转述的 8 位 sha256 集合。 */
@@ -450,6 +457,8 @@ function installBridge(ctx) {
     rawPatched = null
     rawOriginal = null
     rawOwner = null
+    // llm 服务换了实例，目录与能力判定全部作废。
+    resetCaches()
   }
   const original = raw.resolveModelInfo
   if (typeof original !== 'function') return
@@ -651,6 +660,8 @@ function registerTool(ctx) {
  * @param rawConfig - cordis 配置项（全部可选）。
  */
 export function apply(ctx, rawConfig) {
+  // 模块状态跨挂载存活；新一次挂载必须从空缓存起步，否则会读到上一次实例的目录。
+  resetCaches()
   if (rawConfig !== undefined && rawConfig !== null) {
     if (typeof rawConfig.autoRelay === 'boolean') state.autoRelay = rawConfig.autoRelay
     if (Number.isSafeInteger(rawConfig.maxImagesPerStep) && rawConfig.maxImagesPerStep > 0) {
@@ -692,8 +703,9 @@ export function apply(ctx, rawConfig) {
   else mountBridge(ctx)
 
   const invalidate = () => {
-    catalog.at = 0
-    catalog.candidates = null
+    // 目录变了，路由的图像能力也可能跟着变（换 adapter、换模型、换凭据）。
+    // 不一起清掉的话，一次探测到的「不支持 image」会被永久钉住，之后的图片不再转述。
+    resetCaches()
   }
   const llm = service(ctx, 'llm')
   if (llm !== undefined && typeof llm.on === 'function') {

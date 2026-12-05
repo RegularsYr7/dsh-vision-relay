@@ -99,7 +99,7 @@ Restart DSH. The tool `vision_describe` appears, and a text-only main model star
 无路径、无尺寸、无内容。本插件用一台能识图的模型把这行占位符换成真正的文字转写。
 
 - 插件名：`@rainybox/dsh-vision-relay`
-- 版本：`0.1.0`
+- 版本：`0.1.1`
 - 暴露给 harness 的工具：`vision_describe`
 - 视觉模型：运行时从 `llm.listModels()` 里挑声明了 image 的那个，不写死任何名字
 - 降级：目录里一个视觉模型都没有时，插件什么也不做，回到原生行为
@@ -128,6 +128,9 @@ Restart DSH. The tool `vision_describe` appears, and a text-only main model star
   走保存下来的原始方法，不受影响。其他消费方（`dsh-tool-fs` 读图、`dsh-tool-office` 渲染、`dsh-subagent` 图片投递）
   因此把主路由当作可读图 —— 这正是本插件想要的：放行内容，内容随后照样被投影成占位符。
 - 自动转述只处理 `agent/pre-step` claim 到的新消息里的图片；同一张图只自动转述一次（按 8 位 sha256 去重）。
+- 缓存生命周期：能力探测结果与视觉模型目录缓存同生共死 —— `llm/models-updated`、`llm/adapters-updated`、
+  插件重新挂载、`llm` 服务换实例，任一发生都整体清空。否则一次 "该路由不接受 image" 的判定会被永久钉住，
+  哪怕之后目录里出现了视觉模型也不再转述（0.1.1 修复）。
 - 会话恢复后去重集合从历史 `vision-relay` 消息重建，不会重复烧调用。
 - 卸载或关闭 `bridgeAdmission` 后，原方法在 `ctx.effect` 清理时被还原。
 

@@ -1,6 +1,6 @@
 {
   "name": "@rainybox/dsh-vision-relay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Let a text-only DSH main model see images: conversation images are auto-transcribed by a vision-capable model, plus a vision_describe tool for on-demand re-reads.",
   "type": "module",
