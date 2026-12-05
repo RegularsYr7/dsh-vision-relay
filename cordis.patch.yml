@@ -1,0 +1,5 @@
+# @rainybox/dsh-vision-relay bundle patch —— 把视觉中继插件挂进 DSH 配置树
+# entry id 必须与包名一致（dsh-client-modules / loader 用包名解析 bundle）。
+- insert:
+    - id: '@rainybox/dsh-vision-relay'
+      name: '@rainybox/dsh-vision-relay'
